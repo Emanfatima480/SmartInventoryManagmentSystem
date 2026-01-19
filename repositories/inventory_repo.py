@@ -16,9 +16,10 @@ class InventoryRepository():
         conn = get_connection()
         cursor = conn.cursor()
         cursor.execute("""
-            SELECT p.product_id, p.name, i.quantity
-            from inventory i
-            JOIN products p  ON i.product_id = p.product_id""")
+            SELECT p.product_id, p.name, IFNULL(i.quantity, 0)
+            FROM products p
+            LEFT JOIN inventory i ON p.product_id = i.product_id
+        """)
         rows= cursor.fetchall()
         conn.close()
         return rows

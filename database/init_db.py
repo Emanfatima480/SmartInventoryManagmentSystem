@@ -4,31 +4,49 @@ def create_table():
     conn = get_connection()
     cursor = conn.cursor()
 
+    # Products
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS products(
-            product_id integer primary key autoincrement,
-            name text,
-            category text,
-            price numeric(10,2))
-               """) 
+        product_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        category TEXT,
+        price NUMERIC(10,2)
+    )
+    """)
+
+    # Inventory
     cursor.execute("""
-CREATE TABLE IF NOT EXISTS inventory(
-                   product_id INTEGER PRIMARY KEY,
-                   quantity INTEGER NOT NULL default 0,
-                   FOREIGN KEY(product_id) REFERENCES products(product_id))""")
+    CREATE TABLE IF NOT EXISTS inventory(
+        product_id INTEGER PRIMARY KEY,
+        quantity INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY(product_id) REFERENCES products(product_id)
+    )
+    """)
+
+    # Orders
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS orders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at TEXT NOT NULL,
+        total_amount REAL NOT NULL,
+        status TEXT DEFAULT 'PLACED'
+    )
+    """)
+
+    # Order Items
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS order_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        product_id INTEGER NOT NULL,
+        quantity INTEGER NOT NULL,
+        price REAL NOT NULL,
+        status TEXT DEFAULT 'PLACED',
+
+        FOREIGN KEY (order_id) REFERENCES orders(id),
+        FOREIGN KEY (product_id) REFERENCES products(product_id)
+    )
+    """)
+
     conn.commit()
     conn.close()
-
-
-
-
-# Orders table
-# cursor.execute("""
-# CREATE TABLE IF NOT EXISTS orders(
-#     order_id INTEGER PRIMARY KEY AUTOINCREMENT,
-#     product_id TEXT,
-#     quantity INTEGER,
-#     order_date TEXT,
-#     status TEXT DEFAULT 'PLACED'
-# )
-# """)

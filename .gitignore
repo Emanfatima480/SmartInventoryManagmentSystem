@@ -1,0 +1,10 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Database
+*.db
+
+# Virtual environment (if you add later)
+venv/
+.env

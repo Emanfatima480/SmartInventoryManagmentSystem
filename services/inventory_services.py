@@ -1,9 +1,15 @@
 from repositories.inventory_repo import InventoryRepository
+from repositories.product_repo import ProductRepository
+
 
 class InventoryService():
     def __init__(self):
         self.repo=InventoryRepository()
+        self.product_repo= ProductRepository()
     def ensure_stock_exists(self, product_id: int):
+        product = self.product_repo.get_by_id(product_id)
+        if not product:
+            raise ValueError("Product does not exist")
         if not self.repo.get_by_product_id(product_id):
             self.repo.create_stock(product_id)
 
