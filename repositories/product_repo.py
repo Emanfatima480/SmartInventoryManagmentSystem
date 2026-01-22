@@ -6,14 +6,16 @@ class ProductRepository:
         conn = get_connection()
         cursor = conn.cursor()
         cursor.execute(
-            "INSERT INTO products (name, category, price) VALUES (?,?,?)",
+            "INSERT INTO products (name, category, price) VALUES (%s,%s,%s)",
             (product.name, product.category, product.price)
         )
         conn.commit()
         product_id=cursor.lastrowid
         conn.close()
         return product_id
+    
 
+       
     def get_all(self):
         conn = get_connection()
         cursor = conn.cursor()
@@ -25,7 +27,7 @@ class ProductRepository:
     def get_by_id(self, product_id):
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM products WHERE product_id=?", (product_id,))
+        cursor.execute("SELECT * FROM products WHERE product_id= %s", (product_id,))
         row = cursor.fetchone()
         conn.close()
         return Product(*row) if row else None
@@ -33,7 +35,7 @@ class ProductRepository:
     def get_by_name(self, name):
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM products WHERE name LIKE ?", ('%' + name + '%',))
+        cursor.execute("SELECT * FROM products WHERE name LIKE %s", ('%' + name + '%',))
         rows = cursor.fetchall()
         conn.close()
         return [Product(*row) for row in rows]
@@ -42,7 +44,7 @@ class ProductRepository:
         conn = get_connection()
         cursor = conn.cursor()
         cursor.execute(
-            "UPDATE products SET name=?, category=?, price=? WHERE product_id=?",
+            "UPDATE products SET name= %s, category= %s, price= %s WHERE product_id= %s",
             (product.name, product.category, product.price, product.product_id)
         )
         conn.commit()
@@ -51,6 +53,26 @@ class ProductRepository:
     def delete(self, product_id):
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM products WHERE product_id=?", (product_id,))
+        cursor.execute("DELETE FROM products WHERE id= %s", (product_id,))
+        conn.commit()
+        conn.close()
+
+    def add_products_bulk(self, products):
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        data = [
+            (p.name, p.category, p.price)
+            for p in products
+        ]
+
+        cursor.executemany(
+            """
+            INSERT INTO products (name, category, price)
+            VALUES (%s, %s, %s)
+            """,
+            data
+        )
+
         conn.commit()
         conn.close()

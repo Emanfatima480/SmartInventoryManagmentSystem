@@ -16,9 +16,6 @@ class OrderService:
         cursor = conn.cursor()
 
         try:
-            # START TRANSACTION
-            conn.execute("BEGIN")
-
             total_amount = 0
 
             #  Validate stock & calculate total
@@ -30,7 +27,7 @@ class OrderService:
                 if not product:
                     raise Exception(f"Product {product_id} not found")
 
-                stock=self.inventory_service.get_stock(product_id)
+                stock = self.inventory_service.get_stock(product_id)
                 if not stock:
                     raise Exception(f"No stock found for product ID {product_id}")
 
@@ -39,45 +36,39 @@ class OrderService:
 
                 total_amount += product.price * quantity
 
-            #  Create order
+            #  Create order 
             cursor.execute("""
-                INSERT INTO orders (created_at, total_amount)
-                VALUES (datetime('now'), ?)
+                INSERT INTO orders (total_amount)
+                VALUES (%s)
+                RETURNING id
             """, (total_amount,))
-            order_id = cursor.lastrowid
+
+            order_id = cursor.fetchone()[0]
 
             #  Create order items + deduct stock
             for item in items:
                 product_id = item["product_id"]
                 quantity = item["quantity"]
-
                 product = self.product_repo.get_by_id(product_id)
 
                 cursor.execute("""
                     INSERT INTO order_items (order_id, product_id, quantity, price)
-                    VALUES (?, ?, ?, ?)
+                    VALUES (%s, %s, %s, %s)
                 """, (order_id, product_id, quantity, product.price))
 
-                # Deduct stock
-                cursor.execute("""
-                    UPDATE inventory
-                    SET quantity = quantity - ?
-                    WHERE product_id = ?
-                    """, (quantity, product_id)
-                )
+                # Use service logic
+                self.inventory_service.remove_stock(product_id, quantity)
 
-
-            #COMMIT TRANSACTION
             conn.commit()
             return order_id
 
         except Exception as e:
-            # ROLLBACK 
             conn.rollback()
             raise e
 
         finally:
             conn.close()
+
 
     # get order by id        
     def get_order(self, order_id: int):
@@ -100,7 +91,7 @@ class OrderService:
         try:
             cursor = conn.cursor() 
             cursor.execute(
-                "SELECT status FROM orders WHERE id = ?",
+                "SELECT status FROM orders WHERE id = %s",
                 (order_id,)
             )
             row = cursor.fetchone()
@@ -116,7 +107,7 @@ class OrderService:
                 """
                 SELECT product_id, quantity
                 FROM order_items
-                WHERE order_id = ?
+                WHERE order_id = %s
                 """,
                 (order_id,)
             )
@@ -127,8 +118,8 @@ class OrderService:
                 cursor.execute(
                     """
                     UPDATE inventory
-                    SET quantity = quantity + ?
-                    WHERE product_id = ?
+                    SET quantity = quantity + %s
+                    WHERE product_id = %s
                     """,
                     (quantity, product_id)
                 )
@@ -138,7 +129,7 @@ class OrderService:
                 """
                 UPDATE orders
                 SET status = 'CANCELLED'
-                WHERE id = ?
+                WHERE id = %s
                 """,
                 (order_id,)
             )

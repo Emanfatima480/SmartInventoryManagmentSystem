@@ -32,3 +32,6 @@ class ProductManager:
             raise ValueError("Product not found")
         self.repo.delete(product_id)
         return True
+
+    def add_multiple_products(self, products):
+        self.repo.add_products_bulk(products)

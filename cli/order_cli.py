@@ -83,11 +83,13 @@ class OrderCLI:
             print("No orders found.")
             return
 
-        print("\nID | Created At | Total Amount")
-        print("----------------------------------")
+        print("\nID | Created At | Total Amount | Status")
+        print("------------------------------------------")
 
-        for order in orders:
-            print(f"{order[0]} | {order[1]} | {order[2]}")
+        for order_id, created_at, total_amount, status in orders:
+            print(f"{order_id} | {created_at} | {total_amount} | {status}")
+
+
     
 
     def cancel_order(self):

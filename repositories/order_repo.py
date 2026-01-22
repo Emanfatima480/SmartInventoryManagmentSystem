@@ -10,9 +10,10 @@ class OrderRepository:
         conn = get_connection()
         cursor = conn.cursor()
         cursor.execute("""
-        INSERT INTO orders(created_at,total_amount)
-        VALUES(?,?)""",
-        (datetime.now().isoformat(),total_amount))
+        INSERT INTO orders (total_amount)
+        VALUES (%s)
+        """, (total_amount,))
+
         conn.commit()
         order_id=cursor.lastrowid
         conn.close()
@@ -24,7 +25,7 @@ class OrderRepository:
         cursor = conn.cursor()
         cursor.execute("""
         INSERT INTO order_items(order_id,product_id,quantity,price)
-        VALUES (?,?,?,?)""",(order_id,product_id,quantity,price)
+        VALUES (%s,%s,%s,%s)""",(order_id,product_id,quantity,price)
         )
         conn.commit()
         conn.close()
@@ -35,7 +36,7 @@ class OrderRepository:
         cursor.execute("""
         SELECT id, created_at, total_amount
         FROM orders
-        WHERE id = ?
+        WHERE id = %s
         """,(order_id,)
         )  
         order = cursor.fetchone()
@@ -47,7 +48,7 @@ class OrderRepository:
             SELECT oi.product_id, p.name, oi.quantity, oi.price
             FROM order_items oi
             JOIN products p ON oi.product_id = p.product_id
-            WHERE oi.order_id = ?
+            WHERE oi.order_id = %s
         """, (order_id,))
 
         items = cursor.fetchall()
@@ -64,7 +65,7 @@ class OrderRepository:
         cursor.execute(
             """ SELECT id,order_id,product_id,quantity,price
             FROM order_items
-            where order_id = ?
+            where order_id = %s
         """,(order_id,)
         )  
         rows=cursor.fetchall()
@@ -77,16 +78,13 @@ class OrderRepository:
         conn = get_connection()
         cursor = conn.cursor()
 
-        cursor.execute(
-            """
-            SELECT id, created_at, total_amount
+        cursor.execute("""
+            SELECT id, created_at, total_amount, status
             FROM orders
             ORDER BY created_at DESC
-            """
-        )
+        """)
 
         rows = cursor.fetchall()
         conn.close()
-
         return rows
 

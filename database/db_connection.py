@@ -1,13 +1,10 @@
-import sqlite3
-
-
-
-db_name="inventory.db"
-
+import psycopg2
 
 def get_connection():
-    conn= sqlite3.connect(db_name)
-
-    conn.row_factory=sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON;")
-    return conn
+    return psycopg2.connect(
+        dbname="inventory_system",
+        user="postgres",
+        password="0987emaan.",
+        host="localhost",
+        port="5432"
+    )
